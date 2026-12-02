@@ -40,6 +40,11 @@ export default function Home() {
       setError("Missing photo or selection. Please try again.");
       return;
     }
+    if (gender === "female") {
+      setResult(null);
+      setScreen("result");
+      return;
+    }
     setScreen("analysis");
   };
 
@@ -53,6 +58,11 @@ export default function Home() {
     // graceful fallback: go back to preview so player can retry
     setScreen("preview");
   };
+
+  const canShowResult =
+    screen === "result" &&
+    capturedImage !== null &&
+    (gender === "female" || (gender === "male" && result !== null));
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-white selection:bg-fuchsia-500/30">
@@ -128,7 +138,7 @@ export default function Home() {
               </motion.div>
             )}
 
-            {screen === "result" && capturedImage && result && (
+            {canShowResult && capturedImage && (
               <motion.div key="result" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <ResultScreen
                   userImage={capturedImage}

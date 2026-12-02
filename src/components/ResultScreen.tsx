@@ -11,13 +11,15 @@ export default function ResultScreen({
   onRetakePhoto,
 }: {
   userImage: string;
-  result: MatchResult;
+  result: MatchResult | null;
   onTryAgain: () => void;
   onNextPlayer: () => void;
   onRetakePhoto: () => void;
 }) {
   const [showQR, setShowQR] = useState(false);
-  const qrData = `Celebrity Look-Alike • You look like ${result.celebrity.name} (${result.similarity}% match) — Programming Club Fair 2026`;
+  const qrData = result
+    ? `Celebrity Look-Alike • You look like ${result.celebrity.name} (${result.similarity}% match) — Programming Club Fair 2026`
+    : "Celebrity Look-Alike • No celebrity is as beautiful as you, so there is no match! — Programming Club Fair 2026";
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrData)}`;
 
   return (
@@ -26,7 +28,7 @@ export default function ResultScreen({
         {/* confetti-ish header */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1 text-xs font-black tracking-widest text-zinc-900">
-            ✨ YOUR CELEBRITY MATCH ✨
+            {result ? "✨ YOUR CELEBRITY MATCH ✨" : "✨ NO MATCH ✨"}
           </div>
           <p className="mt-3 text-xs font-bold tracking-[0.2em] text-white/50">PROGRAMMING CLUB • CLUB FAIR</p>
         </motion.div>
@@ -48,22 +50,37 @@ export default function ResultScreen({
           </motion.div>
 
           <div className="flex justify-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-lg font-black text-zinc-900 shadow-xl">✦</div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-lg font-black text-zinc-900 shadow-xl">
+              {result ? "✦" : "♡"}
+            </div>
           </div>
 
           {/* celebrity */}
-          <motion.div
-            initial={{ opacity: 0, x: 12, scale: 0.98 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-            className="overflow-hidden rounded-[24px] border border-white/15 bg-zinc-900 p-2"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={result.celebrity.image} alt={result.celebrity.name} className="aspect-[4/5] w-full rounded-[18px] object-cover bg-white" />
-            <div className="px-3 py-3 text-center">
-              <div className="text-xs font-bold tracking-widest text-fuchsia-300">{result.celebrity.knownFor}</div>
-            </div>
-          </motion.div>
+          {result ? (
+            <motion.div
+              initial={{ opacity: 0, x: 12, scale: 0.98 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+              className="overflow-hidden rounded-[24px] border border-white/15 bg-zinc-900 p-2"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={result.celebrity.image} alt={result.celebrity.name} className="aspect-[4/5] w-full rounded-[18px] object-cover bg-white" />
+              <div className="px-3 py-3 text-center">
+                <div className="text-xs font-bold tracking-widest text-fuchsia-300">{result.celebrity.knownFor}</div>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, x: 12, scale: 0.98 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+              className="flex aspect-[4/5] flex-col items-center justify-center rounded-[24px] border border-white/15 bg-zinc-900 p-6 text-center"
+            >
+              <span className="text-4xl">✨</span>
+              <div className="mt-4 text-xs font-black tracking-widest text-fuchsia-300">NO MATCH</div>
+              <p className="mt-2 text-sm leading-6 text-white/60">No celebrity is as beautiful as you.</p>
+            </motion.div>
+          )}
         </div>
 
         {/* reveal */}
@@ -73,27 +90,37 @@ export default function ResultScreen({
           transition={{ delay: 0.5, duration: 0.6, ease: "easeOut" }}
           className="mt-8 w-full max-w-2xl rounded-[28px] border border-white/15 bg-white p-6 text-center shadow-[0_20px_80px_rgba(0,0,0,0.35)] sm:p-8"
         >
-          <p className="text-xs font-black tracking-[0.22em] text-zinc-500">YOU LOOK LIKE</p>
+          <p className="text-xs font-black tracking-[0.22em] text-zinc-500">
+            {result ? "YOU LOOK LIKE" : "THE VERDICT"}
+          </p>
           <motion.h2
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.7, type: "spring", stiffness: 260, damping: 18 }}
             className="mt-2 text-3xl font-black tracking-tighter text-zinc-900 sm:text-4xl"
           >
-            {result.celebrity.name.toUpperCase()}
+            {result ? result.celebrity.name.toUpperCase() : "NO MATCH"}
           </motion.h2>
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2 text-sm font-black tracking-wide text-white">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            {result.similarity}% LOOK-ALIKE
-          </div>
-          <p className="mt-2 text-[11px] font-bold tracking-[0.18em] text-zinc-400">
-            {result.source === "fallback" ? "OFFLINE GAME MATCH • JUST FOR FUN" : "VISUAL MATCH • JUST FOR FUN"}
-          </p>
+          {result ? (
+            <>
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2 text-sm font-black tracking-wide text-white">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                {result.similarity}% LOOK-ALIKE
+              </div>
+              <p className="mt-2 text-[11px] font-bold tracking-[0.18em] text-zinc-400">
+                {result.source === "fallback" ? "OFFLINE GAME MATCH • JUST FOR FUN" : "VISUAL MATCH • JUST FOR FUN"}
+              </p>
 
-          <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-zinc-600">
-            {result.celebrity.description} <span className="font-semibold text-zinc-900">{result.description}</span>
-          </p>
+              <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-zinc-600">
+                {result.celebrity.description} <span className="font-semibold text-zinc-900">{result.description}</span>
+              </p>
+            </>
+          ) : (
+            <p className="mx-auto mt-4 max-w-md text-base font-semibold leading-6 text-zinc-700">
+              No celebrity is as beautiful as you, so there is no match!
+            </p>
+          )}
 
           {showQR && (
             <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto mt-6 w-fit rounded-2xl border border-zinc-200 bg-white p-4">
